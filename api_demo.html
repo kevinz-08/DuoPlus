@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DuoPlus API Demo</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-primary: #ffffff;
+            --bg-secondary: #f8fafc;
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --accent-primary: #3b82f6;
+            --accent-success: #10b981;
+            --accent-error: #ef4444;
+            --border-color: #e2e8f0;
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+        }
+
+        [data-theme="dark"] {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --text-primary: #f1f5f9;
+            --text-secondary: #cbd5e1;
+            --accent-primary: #60a5fa;
+            --accent-success: #34d399;
+            --accent-error: #f87171;
+            --border-color: #475569;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            font-weight: 700;
+            color: var(--accent-primary);
+            margin-bottom: 1rem;
+        }
+
+        .header p {
+            font-size: 1.25rem;
+            color: var(--text-secondary);
+        }
+
+        .theme-toggle {
+            position: fixed;
+            top: 2rem;
+            right: 2rem;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 0.5rem;
+            padding: 0.75rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .theme-toggle:hover {
+            background: var(--accent-primary);
+            color: white;
+        }
+
+        .section {
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 1rem;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .section h2 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            color: var(--accent-primary);
+        }
+
+        .endpoint {
+            background: var(--bg-secondary);
+            border-radius: 0.5rem;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            border-left: 4px solid var(--accent-primary);
+        }
+
+        .endpoint-header {
+            display: flex;
+            justify-content: between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .method {
+            background: var(--accent-primary);
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 0.25rem;
+            font-size: 0.875rem;
+            font-weight: 600;
+            margin-right: 1rem;
+        }
+
+        .method.post { background: var(--accent-success); }
+        .method.put { background: #f59e0b; }
+        .method.delete { background: var(--accent-error); }
+
+        .url {
+            font-family: 'Monaco', 'Menlo', monospace;
+            background: var(--bg-primary);
+            padding: 0.5rem;
+            border-radius: 0.25rem;
+            border: 1px solid var(--border-color);
+            flex: 1;
+            margin-right: 1rem;
+        }
+
+        .btn {
+            background: var(--accent-primary);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 0.25rem;
+            cursor: pointer;
+            font-size: 0.875rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .response {
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 0.25rem;
+            padding: 1rem;
+            margin-top: 1rem;
+            font-family: 'Monaco', 'Menlo', monospace;
+            font-size: 0.875rem;
+            white-space: pre-wrap;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .response.success {
+            border-left: 4px solid var(--accent-success);
+        }
+
+        .response.error {
+            border-left: 4px solid var(--accent-error);
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--border-color);
+            border-radius: 0.25rem;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+        }
+
+        .grid {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .grid-cols-2 {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .grid-cols-3 {
+            grid-template-columns: repeat(3, 1fr);
+        }
+
+        .card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 0.5rem;
+            padding: 1rem;
+            text-align: center;
+        }
+
+        .card h3 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .card p {
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 0.25rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status.success {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--accent-success);
+        }
+
+        .status.error {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--accent-error);
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--border-color);
+            border-radius: 50%;
+            border-top-color: var(--accent-primary);
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+            
+            .grid-cols-2,
+            .grid-cols-3 {
+                grid-template-columns: 1fr;
+            }
+            
+            .endpoint-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <button class="theme-toggle" onclick="toggleTheme()">
+            <i class="fas fa-moon" id="theme-icon"></i>
+        </button>
+
+        <div class="header">
+            <h1>🎯 DuoPlus API Demo</h1>
+            <p>Prueba todas las funcionalidades de la API de DuoPlus</p>
+        </div>
+
+        <!-- Authentication Section -->
+        <div class="section">
+            <h2><i class="fas fa-key"></i> Autenticación</h2>
+            
+            <div class="endpoint">
+                <div class="endpoint-header">
+                    <span class="method post">POST</span>
+                    <span class="url">/api/login</span>
+                    <button class="btn" onclick="testLogin()">Probar</button>
+                </div>
+                <p>Iniciar sesión con credenciales de usuario</p>
+                <div class="form-group">
+                    <label class="form-label">Email:</label>
+                    <input type="email" id="loginEmail" class="form-input" value="admin@duoplus.com">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Contraseña:</label>
+                    <input type="password" id="loginPassword" class="form-input" value="password">
+                </div>
+                <div id="loginResponse" class="response" style="display: none;"></div>
+            </div>
+
+            <div class="endpoint">
+                <div class="endpoint-header">
+                    <span class="method post">POST</span>
+                    <span class="url">/api/logout</span>
+                    <button class="btn" onclick="testLogout()">Probar</button>
+                </div>
+                <p>Cerrar sesión del usuario actual</p>
+                <div id="logoutResponse" class="response" style="display: none;"></div>
+            </div>
+        </div>
+
+        <!-- Cards Section -->
+        <div class="section">
+            <h2><i class="fas fa-id-card"></i> Tarjetas</h2>
+            
+            <div class="endpoint">
+                <div class="endpoint-header">
+                    <span class="method">GET</span>
+                    <span class="url">/api/cards</span>
+                    <button class="btn" onclick="testGetCards()">Probar</button>
+                </div>
+                <p>Obtener todas las tarjetas disponibles</p>
+                <div id="cardsResponse" class="response" style="display: none;"></div>
+            </div>
+
+            <div class="endpoint">
+                <div class="endpoint-header">
+                    <span class="method">GET</span>
+                    <span class="url">/api/cards/1</span>
+                    <button class="btn" onclick="testGetCard(1)">Probar</button>
+                </div>
+                <p>Obtener una tarjeta específica por ID</p>
+                <div id="cardResponse" class="response" style="display: none;"></div>
+            </div>
+        </div>
+
+        <!-- Lessons Section -->
+        <div class="section">
+            <h2><i class="fas fa-book"></i> Lecciones</h2>
+            
+            <div class="endpoint">
+                <div class="endpoint-header">
+                    <span class="method">GET</span>
+                    <span class="url">/api/lessons</span>
+                    <button class="btn" onclick="testGetLessons()">Probar</button>
+                </div>
+                <p>Obtener todas las lecciones disponibles</p>
+                <div id="lessonsResponse" class="response" style="display: none;"></div>
+            </div>
+
+            <div class="endpoint">
+                <div class="endpoint-header">
+                    <span class="method">GET</span>
+                    <span class="url">/api/lessons/1</span>
+                    <button class="btn" onclick="testGetLesson(1)">Probar</button>
+                </div>
+                <p>Obtener una lección específica por ID</p>
+                <div id="lessonResponse" class="response" style="display: none;"></div>
+            </div>
+        </div>
+
+        <!-- Progress Section -->
+        <div class="section">
+            <h2><i class="fas fa-chart-line"></i> Progreso</h2>
+            
+            <div class="endpoint">
+                <div class="endpoint-header">
+                    <span class="method">GET</span>
+                    <span class="url">/api/progress</span>
+                    <button class="btn" onclick="testGetProgress()">Probar</button>
+                </div>
+                <p>Obtener el progreso del usuario actual</p>
+                <div id="progressResponse" class="response" style="display: none;"></div>
+            </div>
+        </div>
+
+        <!-- Demo Accounts -->
+        <div class="section">
+            <h2><i class="fas fa-users"></i> Cuentas de Demostración</h2>
+            <div class="grid grid-cols-3">
+                <div class="card">
+                    <h3>👨‍💼 Administrador</h3>
+                    <p>admin@duoplus.com</p>
+                    <p>Contraseña: password</p>
+                </div>
+                <div class="card">
+                    <h3>👩‍🎓 María García</h3>
+                    <p>maria@example.com</p>
+                    <p>Contraseña: password</p>
+                </div>
+                <div class="card">
+                    <h3>👨‍🎓 John Smith</h3>
+                    <p>john@example.com</p>
+                    <p>Contraseña: password</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="section">
+            <h2><i class="fas fa-bolt"></i> Acciones Rápidas</h2>
+            <div class="grid grid-cols-2">
+                <button class="btn" onclick="testAllEndpoints()" style="padding: 1rem; font-size: 1rem;">
+                    <i class="fas fa-play"></i> Probar Todos los Endpoints
+                </button>
+                <button class="btn" onclick="clearAllResponses()" style="padding: 1rem; font-size: 1rem;">
+                    <i class="fas fa-trash"></i> Limpiar Respuestas
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = '?api=1&endpoint=';
+        
+        // Theme toggle
+        function toggleTheme() {
+            const currentTheme = document.documentElement.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            
+            document.documentElement.setAttribute('data-theme', newTheme);
+            
+            const themeIcon = document.getElementById('theme-icon');
+            themeIcon.className = newTheme === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+            
+            localStorage.setItem('theme', newTheme);
+        }
+
+        // Load saved theme
+        document.addEventListener('DOMContentLoaded', function() {
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            document.documentElement.setAttribute('data-theme', savedTheme);
+            
+            const themeIcon = document.getElementById('theme-icon');
+            themeIcon.className = savedTheme === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+        });
+
+        // API Test Functions
+        async function testLogin() {
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            
+            const response = await fetch(API_BASE + 'login', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ email, password })
+            });
+            
+            const data = await response.json();
+            showResponse('loginResponse', data, response.ok);
+        }
+
+        async function testLogout() {
+            const response = await fetch(API_BASE + 'logout', {
+                method: 'POST'
+            });
+            
+            const data = await response.json();
+            showResponse('logoutResponse', data, response.ok);
+        }
+
+        async function testGetCards() {
+            const response = await fetch(API_BASE + 'cards');
+            const data = await response.json();
+            showResponse('cardsResponse', data, response.ok);
+        }
+
+        async function testGetCard(id) {
+            const response = await fetch(API_BASE + 'cards&id=' + id);
+            const data = await response.json();
+            showResponse('cardResponse', data, response.ok);
+        }
+
+        async function testGetLessons() {
+            const response = await fetch(API_BASE + 'lessons');
+            const data = await response.json();
+            showResponse('lessonsResponse', data, response.ok);
+        }
+
+        async function testGetLesson(id) {
+            const response = await fetch(API_BASE + 'lessons&id=' + id);
+            const data = await response.json();
+            showResponse('lessonResponse', data, response.ok);
+        }
+
+        async function testGetProgress() {
+            const response = await fetch(API_BASE + 'progress');
+            const data = await response.json();
+            showResponse('progressResponse', data, response.ok);
+        }
+
+        // Utility Functions
+        function showResponse(elementId, data, success) {
+            const element = document.getElementById(elementId);
+            element.style.display = 'block';
+            element.className = `response ${success ? 'success' : 'error'}`;
+            element.textContent = JSON.stringify(data, null, 2);
+        }
+
+        function clearAllResponses() {
+            const responses = document.querySelectorAll('.response');
+            responses.forEach(response => {
+                response.style.display = 'none';
+                response.textContent = '';
+            });
+        }
+
+        async function testAllEndpoints() {
+            const endpoints = [
+                { name: 'Login', func: testLogin },
+                { name: 'Cards', func: testGetCards },
+                { name: 'Lessons', func: testGetLessons },
+                { name: 'Progress', func: testGetProgress }
+            ];
+
+            for (const endpoint of endpoints) {
+                console.log(`Testing ${endpoint.name}...`);
+                await endpoint.func();
+                await new Promise(resolve => setTimeout(resolve, 500)); // Small delay between requests
+            }
+        }
+
+        // Add loading states
+        function addLoadingState(button) {
+            const originalText = button.innerHTML;
+            button.innerHTML = '<span class="loading"></span> Cargando...';
+            button.disabled = true;
+            
+            return () => {
+                button.innerHTML = originalText;
+                button.disabled = false;
+            };
+        }
+
+        // Add loading states to all buttons
+        document.addEventListener('DOMContentLoaded', function() {
+            const buttons = document.querySelectorAll('.btn');
+            buttons.forEach(button => {
+                button.addEventListener('click', function() {
+                    if (!this.disabled) {
+                        const resetLoading = addLoadingState(this);
+                        setTimeout(resetLoading, 2000); // Reset after 2 seconds
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>

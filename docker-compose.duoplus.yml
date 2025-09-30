@@ -1,0 +1,70 @@
+version: '3.8'
+
+services:
+  # Aplicación DuoPlus
+  duoplus-app:
+    build: .
+    container_name: duoplus-app
+    ports:
+      - "8001:80"
+    depends_on:
+      - duoplus-db
+    environment:
+      - DB_HOST=duoplus-db
+      - DB_DATABASE=duoplus
+      - DB_USERNAME=root
+      - DB_PASSWORD=password
+      - APP_ENV=production
+      - APP_DEBUG=false
+    volumes:
+      - .:/var/www/html
+    restart: unless-stopped
+
+  # Base de datos MySQL
+  duoplus-db:
+    image: mysql:8.4.3
+    container_name: duoplus-db
+    environment:
+      MYSQL_ROOT_PASSWORD: password
+      MYSQL_DATABASE: duoplus
+      MYSQL_USER: duoplus
+      MYSQL_PASSWORD: password
+    ports:
+      - "3306:3306"
+    volumes:
+      - duoplus_mysql_data:/var/lib/mysql
+    restart: unless-stopped
+
+  # Cache Redis
+  duoplus-redis:
+    image: redis:7-alpine
+    container_name: duoplus-redis
+    ports:
+      - "6379:6379"
+    restart: unless-stopped
+
+  # Servidor de correo para desarrollo
+  duoplus-mailpit:
+    image: axllent/mailpit
+    container_name: duoplus-mailpit
+    ports:
+      - "8025:8025"
+      - "1025:1025"
+    restart: unless-stopped
+
+  # Nginx como proxy reverso (opcional)
+  duoplus-nginx:
+    image: nginx:alpine
+    container_name: duoplus-nginx
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf
+      - ./ssl:/etc/nginx/ssl
+    depends_on:
+      - duoplus-app
+    restart: unless-stopped
+
+volumes:
+  duoplus_mysql_data:
