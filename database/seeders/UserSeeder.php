@@ -94,5 +94,41 @@ class UserSeeder extends Seeder
                 'audio_descriptions' => true,
             ],
         ]);
+
+        //Admin activo
+
+        User::create([
+            'name' => 'Admin Activo',
+            'email' => 'admin.activo@ejemplo.com',
+            'password' => Hash::make('password'),
+            'is_active' =>true,
+        ]);
+
+        //Admin inactivo
+
+        User::create([
+            'name' => 'Admin Inactivo',
+            'email' => 'admin.inactivo@ejemplo.com',
+            'password' => Hash::make('password'),
+            'is_active' =>false,
+        ]);
+
+        //Usuario activo
+
+        User::create([
+            'name' => 'Usuario Activo',
+            'email' => 'usuario.activo@ejemplo.com',
+            'password' => Hash::make('password'),
+            'is_active' =>true,
+        ]);
+
+        //Usuario inactivo
+
+        User::create([
+            'name' => 'Usuario Inactivo',
+            'email' => 'usuario.inactivo@ejemplo.com',
+            'password' => Hash::make('password'),
+            'is_active' =>false,
+        ]);
     }
 }

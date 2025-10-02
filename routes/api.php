@@ -47,3 +47,12 @@ Route::middleware(['auth:sanctum', 'role:admin'])->prefix('admin')->group(functi
     Route::get('/reports/usage', [ProgressController::class, 'usageReport']);
     Route::get('/reports/progress', [ProgressController::class, 'progressReport']);
 });
+
+Route::middleware(['auth:sanctum', 'check.active'])->group(function () {
+    Route::get('/perfil', function (Request $request) {
+        return response()->json([
+            'message' => 'Acceso concedido',
+            'User' => $request->user()
+        ]);
+    });
+});

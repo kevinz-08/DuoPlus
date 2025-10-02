@@ -8,13 +8,14 @@ use App\Http\Controllers\AdminController;
 use App\Http\Controllers\HomeController;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
+$router->post ('/login', 'AuthController@login');
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/dashboard', [HomeController::class, 'dashboard'])->name('dashboard');
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
-    
+
     // Cards routes
     Route::resource('cards', CardController::class);
     Route::get('/cards/{card}/play', [CardController::class, 'play'])->name('cards.play');
