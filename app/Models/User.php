@@ -103,4 +103,12 @@ class User extends Authenticatable
                 $query->where('type', 'daily');
             });
     }
+
+    /**
+     * Get user's favorite cards
+     */
+    public function favorites()
+    {
+        return $this->belongsToMany(\App\Models\Card::class, 'card_user_favorites')->withTimestamps();
+    }
 }

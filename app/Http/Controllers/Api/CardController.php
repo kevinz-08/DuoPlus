@@ -207,11 +207,48 @@ class CardController extends Controller
     public function byDifficulty(int $level): JsonResponse
     {
         $cards = $this->cardRepository->getCardsByDifficulty($level);
-        
+
         return response()->json([
             'success' => true,
             'data' => $cards,
             'message' => 'Cards retrieved by difficulty successfully'
+        ]);
+    }
+
+    /**
+     * Add a card to user's favorites
+     */
+    public function addToFavorites(Request $request, Card $card): JsonResponse
+    {
+        $user = $request->user();
+
+        if ($user->favorites()->where('card_id', $card->id)->exists()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Card already in favorites'
+            ], 409);
+        }
+
+        $user->favorites()->attach($card->id);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Card added to favorites successfully'
+        ]);
+    }
+
+    /**
+     * List all favorite cards of the user
+     */
+    public function listFavorites(Request $request): JsonResponse
+    {
+        $user = $request->user();
+        $favorites = $user->favorites()->get();
+
+        return response()->json([
+            'success' => true,
+            'data' => $favorites,
+            'message' => 'Favorite cards retrieved successfully'
         ]);
     }
 }

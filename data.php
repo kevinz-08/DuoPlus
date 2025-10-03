@@ -1,6 +1,6 @@
 <?php
 /**
- * Datos de la aplicación DuoPlus
+ * Datos de la aplicacion DuoPlus
  */
 
 // Base de datos simulada

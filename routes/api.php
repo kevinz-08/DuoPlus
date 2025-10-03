@@ -17,17 +17,19 @@ Route::middleware(['auth:sanctum'])->group(function () {
     Route::get('/cards/{card}', [CardController::class, 'show']);
     Route::post('/cards/{card}/use', [CardController::class, 'use']);
     Route::get('/cards/search/{code}', [CardController::class, 'searchByCode']);
-    
+    Route::post('/cards/{card}/favorite', [CardController::class, 'addToFavorites']);
+    Route::get('/cards/favorites', [CardController::class, 'listFavorites']);
+
     // Lessons API
     Route::get('/lessons', [LessonController::class, 'index']);
     Route::get('/lessons/{lesson}', [LessonController::class, 'show']);
     Route::post('/lessons/{lesson}/start', [LessonController::class, 'start']);
     Route::post('/lessons/{lesson}/complete', [LessonController::class, 'complete']);
-    
+
     // Progress API
     Route::get('/progress', [ProgressController::class, 'index']);
     Route::get('/progress/user/{user}', [ProgressController::class, 'userProgress']);
-    
+
     // User API
     Route::get('/users/profile', [UserController::class, 'profile']);
     Route::put('/users/profile', [UserController::class, 'updateProfile']);

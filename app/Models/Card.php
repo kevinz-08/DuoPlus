@@ -112,4 +112,12 @@ class Card extends Model
     {
         return $query->where('difficulty_level', $level);
     }
+
+    /**
+     * Get users who favorited this card
+     */
+    public function favoritedBy()
+    {
+        return $this->belongsToMany(\App\Models\User::class, 'card_user_favorites')->withTimestamps();
+    }
 }
